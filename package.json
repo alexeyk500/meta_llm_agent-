@@ -8,6 +8,8 @@
     "dev": "ts-node src/index.ts",
     "start": "node dist/index.js",
     "dev:watch": "nodemon --ignore data --exec ts-node src/index.ts",
+    "mcp": "node dist/mcp/index.js",
+    "mcp-inspect": "mcp-inspector yarn mcp",
     "lint": "eslint --fix --ext .ts,.tsx,.js,.jsx ./src"
   },
   "keywords": [],
@@ -16,15 +18,20 @@
   "type": "commonjs",
   "devDependencies": {
     "@types/node": "^24.3.0",
+    "@typescript-eslint/eslint-plugin": "^8.26.1",
+    "@typescript-eslint/parser": "^8.26.1",
+    "eslint": "^9.22.0",
+    "eslint-config-prettier": "^10.1.5",
+    "eslint-plugin-prettier": "^5.4.0",
     "nodemon": "^3.1.10",
+    "prettier": "^3.5.3",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.2",
     "typescript-eslint": "^8.26.1",
-    "eslint": "^9.22.0",
-    "prettier": "^3.5.3",
-    "eslint-config-prettier": "^10.1.5",
-    "eslint-plugin-prettier": "^5.4.0",
-    "@typescript-eslint/eslint-plugin": "^8.26.1",
-    "@typescript-eslint/parser": "^8.26.1"
+    "@modelcontextprotocol/inspector": "^0.15.0"
+  },
+  "dependencies": {
+    "zod": "^3.25.75",
+    "@modelcontextprotocol/sdk": "^1.15.0"
   }
 }

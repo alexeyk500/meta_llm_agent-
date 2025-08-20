@@ -31,6 +31,8 @@
     "@modelcontextprotocol/inspector": "^0.15.0"
   },
   "dependencies": {
+    "dotenv": "^17.2.0",
+    "openai": "^5.8.3",
     "zod": "^3.25.75",
     "@modelcontextprotocol/sdk": "^1.15.0"
   }

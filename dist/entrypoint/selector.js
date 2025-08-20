@@ -7,6 +7,7 @@ const chatProcessor_1 = require("../ai/chatProcessor");
 async function selectEntrypoint() {
     const args = process.argv.slice(2);
     const processor = new chatProcessor_1.ChatProcessor();
+    await processor.init();
     if (args.includes('--cli')) {
         return new cli_1.CliEntryPoint(processor);
     }

@@ -13,6 +13,15 @@ export type ProcessResultType = {
   tools: ToolResultType[];
 };
 
+const systemPrompt = "Ты умный помошник, который работает с базой данных пользователей." +
+    "Твоя задача только выполнять задания от пользователя инструментами которые тебе доступны среди функций." +
+    "Если тебе не достаточно данных для выполнения задания, то спрашивай пользователя и он тебе их отправит." +
+    "Никаких данных сам не придумывай, а спрашивай их у пользователя пока он их тебе не отправит." +
+    "Когда тебе приходит результат выполнения функции просто покажи его, форматируй результат, только если тебя попросили."
+
+
+;
+
 export class ChatProcessor {
   ai: AIHelperInterface;
   private mcp: Client;
@@ -26,7 +35,7 @@ export class ChatProcessor {
     this.ai = new OpenAIHelper(openaiApiKey, {
       tools,
       talk,
-    });
+    }, systemPrompt);
     this.mcp = new Client({ name: 'mcp-client-cli', version: '1.0.0' });
     this.transport = new StdioClientTransport({
       command: 'node',
@@ -80,7 +89,7 @@ export class ChatProcessor {
 
     if (response.toolCalls && response.toolCalls.length > 0) {
       for (const call of response.toolCalls) {
-        toolsUsed.push({name: call.name, arguments: [call.arguments]});
+        toolsUsed.push({ name: call.name, arguments: [call.arguments] });
 
         const result = await this.mcp.callTool({
           name: call.name,
@@ -89,7 +98,9 @@ export class ChatProcessor {
 
         const arrayResult = result.content as any[];
         const flattened = arrayResult
-          .map((item) => (item.type === 'text' ? item.text : item.resource?.data || ''))
+          .map((item) =>
+            item.type === 'text' ? item.text : item.resource?.data || '',
+          )
           .join('\n\n');
         // Сохраняем результат для истории с LLM
         await this.ai.storeToolResult(sessionId, {
@@ -98,7 +109,10 @@ export class ChatProcessor {
           structuredContent: result.structuredContent,
         });
       }
-      const reply = await this.ai.simpleChat(sessionId, 'Напиши мне ответ на основе результата выполнения функций, который можно было бы сразу отправить тому, кто запрашивал');
+      const reply = await this.ai.simpleChat(
+        sessionId,
+        'Напиши мне ответ на основе результата выполнения функций, который можно было бы сразу отправить тому, кто запрашивал',
+      );
       finalOutput.push(reply);
     } else {
       finalOutput.push(response.message);
@@ -122,5 +136,9 @@ export class ChatProcessor {
     //     },
     //   ],
     // };
+  }
+
+  async resetSession(sessionId: string): Promise<void> {
+    await this.ai.resetSession(sessionId);
   }
 }

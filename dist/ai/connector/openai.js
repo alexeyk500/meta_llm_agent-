@@ -44,7 +44,7 @@ class OpenAIHelper {
             ],
         });
         // отпраляем запрос в OpenAi
-        console.log('session.messages', session.messages);
+        console.log('session.messages', JSON.stringify(session.messages));
         const response = await this.openai.chat.completions.create({
             model: this.models.tools,
             messages: session.messages,
@@ -64,16 +64,39 @@ class OpenAIHelper {
         };
     }
     async resetSession(sessionId) {
-        console.log(sessionId);
-        throw new Error('method not implemented');
+        this.session.reset(sessionId);
     }
     async simpleChat(sessionId, message) {
-        console.log(sessionId, message);
-        throw new Error('method not implemented');
+        const session = this.session.get(sessionId);
+        session.messages.push({
+            role: 'user',
+            content: [
+                {
+                    type: 'text',
+                    text: message,
+                },
+            ],
+        });
+        const response = await this.openai.chat.completions.create({
+            model: this.models.talk,
+            messages: session.messages,
+        });
+        return response.choices[0].message.content ?? '';
     }
     async storeToolResult(sessionId, result) {
-        console.log(sessionId, result);
-        throw new Error('method not implemented');
+        if (!result.request.id) {
+            console.warn('Tool call result does not have an id. This is likely a bug.', result);
+            return;
+        }
+        this.session.get(sessionId).messages.push({
+            role: 'tool',
+            tool_call_id: result.request.id,
+            content: result.content,
+        });
+        if (result.structuredContent) {
+            this.session.get(sessionId).toolResult[result.request.id] =
+                result.structuredContent;
+        }
     }
 }
 exports.OpenAIHelper = OpenAIHelper;

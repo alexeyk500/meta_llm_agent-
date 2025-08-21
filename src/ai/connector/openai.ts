@@ -22,17 +22,26 @@ export class OpenAIHelper implements AIHelperInterface {
 
   protected session: SessionStorage<Session> = new SessionStorage<Session>(
     () => ({
-      messages: [
-        {
-          role: 'system',
-          content: [
-            {
+      // messages: [
+      //   {
+      //     role: 'system',
+      //     content: [
+      //       {
+      //         type: 'text',
+      //         text: 'Ты умный помошник, который управляет вызовом функций, через передачу команд моей системе',
+      //       },
+      //     ],
+      //   },
+      // ],
+      messages: this.systemPrompt
+          ? [{
+            role: 'system',
+            content: [{
               type: 'text',
-              text: 'Ты умный помошник, который управляет вызовом функций, через передачу команд моей системе',
-            },
-          ],
-        },
-      ],
+              text: this.systemPrompt,
+            }],
+          }]
+          : [],
       toolResult: {},
     }),
   );
@@ -40,6 +49,7 @@ export class OpenAIHelper implements AIHelperInterface {
   constructor(
     apiKey: string,
     private readonly models: { tools: string; talk: string },
+    private readonly systemPrompt: string,
   ) {
     this.openai = new OpenAI({ apiKey });
   }

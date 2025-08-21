@@ -15,47 +15,85 @@ class ChatProcessor {
             talk,
         });
         this.mcp = new index_js_1.Client({ name: 'mcp-client-cli', version: '1.0.0' });
-        this.transport = new stdio_js_1.StdioClientTransport({ command: 'node dist/mcp/index.js' });
+        this.transport = new stdio_js_1.StdioClientTransport({
+            command: 'node',
+            args: ['dist/mcp/index.js'],
+        });
     }
     async init() {
         this.mcp.connect(this.transport);
         this.tools = (await this.mcp.listTools()).tools;
     }
     async processMessage(sessionId, message) {
-        console.log('tools', this.tools);
-        const result = await this.ai.chatWithTools('sessionCli', 'Создай пользователя Иван 2013 года рождения', [
-            {
-                name: 'use_create',
-                description: 'Создает нового пользователя',
-                inputSchema: {
-                    "type": "object",
-                    "properties": {
-                        "name": {
-                            "type": "string",
-                            "description": "Имя пользователя, например Виктор"
-                        },
-                        "birthYear": {
-                            "type": "integer",
-                            "description": "Год рождения пользователя, например 1995"
-                        }
-                    }
-                },
-            },
-        ]);
-        console.log(JSON.stringify(result));
+        // console.log('tools', this.tools);
+        // const result = await this.ai.chatWithTools(
+        //   'sessionCli',
+        //   'Создай пользователя Иван 2013 года рождения',
+        //   [
+        //     {
+        //       name: 'use_create',
+        //       description: 'Создает нового пользователя',
+        //       inputSchema: {
+        //         type: 'object',
+        //         properties: {
+        //           name: {
+        //             type: 'string',
+        //             description: 'Имя пользователя, например Виктор',
+        //           },
+        //           birthYear: {
+        //             type: 'integer',
+        //             description: 'Год рождения пользователя, например 1995',
+        //           },
+        //         },
+        //       },
+        //     },
+        //   ],
+        // );
+        const toolsUsed = [];
+        const finalOutput = [];
+        const response = await this.ai.chatWithTools(sessionId, message, this.tools);
+        console.log(JSON.stringify(response));
+        if (response.toolCalls && response.toolCalls.length > 0) {
+            for (const call of response.toolCalls) {
+                toolsUsed.push({ name: call.name, arguments: [call.arguments] });
+                const result = await this.mcp.callTool({
+                    name: call.name,
+                    arguments: call.arguments,
+                });
+                const arrayResult = result.content;
+                const flattened = arrayResult
+                    .map((item) => (item.type === 'text' ? item.text : item.resource?.data || ''))
+                    .join('\n\n');
+                // Сохраняем результат для истории с LLM
+                await this.ai.storeToolResult(sessionId, {
+                    request: call,
+                    content: flattened,
+                    structuredContent: result.structuredContent,
+                });
+            }
+            const reply = await this.ai.simpleChat(sessionId, 'Напиши мне ответ на основе результата выполнения функций, который можно было бы сразу отправить тому, кто запрашивал');
+            finalOutput.push(reply);
+        }
+        else {
+            finalOutput.push(response.message);
+        }
         return {
-            message: `Echo: ${sessionId} ${message}`,
-            tools: [
-                {
-                    name: 'awesome_tool',
-                    arguments: [
-                        {
-                            test: true,
-                        },
-                    ],
-                },
-            ],
+            message: finalOutput.join('\n'),
+            tools: toolsUsed,
         };
+        // return {
+        //   message: `Echo: ${sessionId} ${message}`,
+        //   tools: [
+        //     {
+        //       name: 'awesome_tool',
+        //       arguments: [
+        //         {
+        //           test: true,
+        //         },
+        //       ],
+        //     },
+        //   ],
+        // };
     }
 }
 exports.ChatProcessor = ChatProcessor;

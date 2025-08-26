@@ -13,7 +13,7 @@
     "lint": "eslint --fix --ext .ts,.tsx,.js,.jsx ./src"
   },
   "keywords": [],
-  "author": "",
+  "author": "a500",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {

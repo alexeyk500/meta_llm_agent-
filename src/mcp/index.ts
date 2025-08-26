@@ -110,7 +110,7 @@ server.registerTool(
 
 // Получение списка подключений отсортированных по имени подключения
 server.registerTool(
-  'connections_list',
+  'sorted_connections_list',
   {
     title: 'Получение списка подключений отсортированных по имени подключения',
     description:

@@ -4,20 +4,30 @@ exports.OpenAIHelper = void 0;
 const openai_1 = require("openai");
 const sessionStorage_1 = require("./sessionStorage");
 class OpenAIHelper {
-    constructor(apiKey, models) {
+    constructor(apiKey, models, systemPrompt) {
         this.models = models;
+        this.systemPrompt = systemPrompt;
         this.session = new sessionStorage_1.SessionStorage(() => ({
-            messages: [
-                {
-                    role: 'system',
-                    content: [
-                        {
-                            type: 'text',
-                            text: 'Ты умный помошник, который управляет вызовом функций, через передачу команд моей системе',
-                        },
-                    ],
-                },
-            ],
+            // messages: [
+            //   {
+            //     role: 'system',
+            //     content: [
+            //       {
+            //         type: 'text',
+            //         text: 'Ты умный помошник, который управляет вызовом функций, через передачу команд моей системе',
+            //       },
+            //     ],
+            //   },
+            // ],
+            messages: this.systemPrompt
+                ? [{
+                        role: 'system',
+                        content: [{
+                                type: 'text',
+                                text: this.systemPrompt,
+                            }],
+                    }]
+                : [],
             toolResult: {},
         }));
         this.openai = new openai_1.OpenAI({ apiKey });

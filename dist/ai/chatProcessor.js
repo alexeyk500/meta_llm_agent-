@@ -4,6 +4,12 @@ exports.ChatProcessor = void 0;
 const openai_1 = require("./connector/openai");
 const index_js_1 = require("@modelcontextprotocol/sdk/client/index.js");
 const stdio_js_1 = require("@modelcontextprotocol/sdk/client/stdio.js");
+const systemPrompt = "Ты умный помошник, который работает с базой данных подключений портала технических метаданных." +
+    "Твоя задача только выполнять задания от пользователя только инструментами которые тебе доступны среди функций." +
+    "Если среди доступных функций нет инструментов для выполнения задания от пользователя то просто проинформируй об этом его" +
+    "Если тебе не достаточно данных для выполнения задания, то спрашивай пользователя и он тебе их отправит." +
+    "Никаких данных сам не придумывай, а спрашивай их у пользователя пока он их тебе не отправит." +
+    "Когда тебе приходит результат выполнения функции просто покажи его, форматируй результат, только если тебя попросили.";
 class ChatProcessor {
     constructor() {
         this.tools = [];
@@ -13,7 +19,7 @@ class ChatProcessor {
         this.ai = new openai_1.OpenAIHelper(openaiApiKey, {
             tools,
             talk,
-        });
+        }, systemPrompt);
         this.mcp = new index_js_1.Client({ name: 'mcp-client-cli', version: '1.0.0' });
         this.transport = new stdio_js_1.StdioClientTransport({
             command: 'node',
@@ -62,7 +68,7 @@ class ChatProcessor {
                 });
                 const arrayResult = result.content;
                 const flattened = arrayResult
-                    .map((item) => (item.type === 'text' ? item.text : item.resource?.data || ''))
+                    .map((item) => item.type === 'text' ? item.text : item.resource?.data || '')
                     .join('\n\n');
                 // Сохраняем результат для истории с LLM
                 await this.ai.storeToolResult(sessionId, {
@@ -94,6 +100,9 @@ class ChatProcessor {
         //     },
         //   ],
         // };
+    }
+    async resetSession(sessionId) {
+        await this.ai.resetSession(sessionId);
     }
 }
 exports.ChatProcessor = ChatProcessor;

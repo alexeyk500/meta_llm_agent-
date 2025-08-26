@@ -34,14 +34,18 @@ export class OpenAIHelper implements AIHelperInterface {
       //   },
       // ],
       messages: this.systemPrompt
-          ? [{
-            role: 'system',
-            content: [{
-              type: 'text',
-              text: this.systemPrompt,
-            }],
-          }]
-          : [],
+        ? [
+            {
+              role: 'system',
+              content: [
+                {
+                  type: 'text',
+                  text: this.systemPrompt,
+                },
+              ],
+            },
+          ]
+        : [],
       toolResult: {},
     }),
   );
@@ -83,7 +87,7 @@ export class OpenAIHelper implements AIHelperInterface {
     });
 
     // отпраляем запрос в OpenAi
-    console.log('session.messages', JSON.stringify(session.messages));
+    // console.log('session.messages', JSON.stringify(session.messages));
     const response = await this.openai.chat.completions.create({
       model: this.models.tools,
       messages: session.messages,

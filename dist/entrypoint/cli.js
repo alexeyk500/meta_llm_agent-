@@ -28,7 +28,8 @@ class CliEntryPoint {
             const response = await this.processor.processMessage(SESSION_ID, query);
             const end = Date.now();
             const durationSec = ((end - start) / 1000).toFixed(2);
-            console.log(`\n🤖 AI (${durationSec} сек):\n${response.message}`);
+            console.log(`\n🤖 AI (${durationSec} сек):`);
+            // console.log(`\n🤖 AI (${durationSec} сек):\n${response.message}`);
             if (response.tools.length > 0) {
                 console.log(`🛠️  Использованные инструменты:`);
                 response.tools.forEach((tool, i) => {

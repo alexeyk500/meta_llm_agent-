@@ -47,6 +47,7 @@ export class TelegramEntryPoint implements AiEntryPointInterface {
                 `  ${i + 1}. ${tool.name} ${JSON.stringify(tool.arguments)}`,
             )
             .join('\n');
+          console.log(`🛠️ Использованные инструменты:\n${toolText}`);
           // Для отладки отправляем использованные инструменты.
           // await ctx.reply(`🛠️ Использованные инструменты:\n${toolText}`);
         }

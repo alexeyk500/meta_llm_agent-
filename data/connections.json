@@ -1,0 +1,27 @@
+[
+  {
+    "connectionName": "edm_conn",
+    "infoSystemName": "edm",
+    "infoSystemUrl": "https://gpn.edm.ru"
+  },
+  {
+    "connectionName": "1c_conn",
+    "infoSystemName": "1С",
+    "infoSystemUrl": "https://1c.gpn.ru"
+  },
+  {
+    "connectionName": "meta_conn",
+    "infoSystemName": "DWH",
+    "infoSystemUrl": "https://dwh.gpn.ru"
+  },
+  {
+    "connectionName": "1с_blps",
+    "infoSystemName": "1C",
+    "infoSystemUrl": "https://1c.blps.ru"
+  },
+  {
+    "connectionName": "s500",
+    "infoSystemName": "f500",
+    "infoSystemUrl": "https://f500.gpn.ru"
+  }
+]

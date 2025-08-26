@@ -2,78 +2,92 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 
 import { z } from 'zod';
-import { EmailService } from '../services/emailService';
-import { UserService } from '../services/userService';
+import { ConnectionService } from '../services/connectionService';
 
-const userService = new UserService();
-const emailService = new EmailService();
+const connectionService = new ConnectionService();
 
 const server = new McpServer({
   name: 'demo-server',
   version: '1.0.0',
 });
 
+// Создание подключения
 server.registerTool(
-  'send_message',
+  'create_connection',
   {
-    title: 'Отправка сообщения',
+    title: 'Создание подключения',
     description:
-      'Отправляет сообщение с переданным текстом. Поле текста обязательное',
+      'Создает подключение к информационной системе. Имя информационной системы и ее url обязательные поля. Если пользователь их не передал, то их нужно запросить отдельно. Самому ИИ придумывать нельзя',
     inputSchema: {
-      text: z.string(),
+      connectionName: z.string(),
+      infoSystemName: z.string(),
+      infoSystemUrl: z.string(),
     },
   },
   async (req) => {
-    await emailService.saveEmail(req.text);
-    return { content: [{ type: 'text', text: `Сообщение отправлено` }] };
-  },
-);
-
-server.registerTool(
-  'create_user',
-  {
-    title: 'Создание пользователя',
-    description:
-      'Создает пользователя. Имя и год рождения обязательные поля. Если пользователь их не передал, то их нужно запросить отдельно. Самому ИИ придумывать нельзя',
-    inputSchema: {
-      name: z.string(),
-      birthYear: z.number(),
-    },
-  },
-  async (req) => {
-    await userService.addUser({
-      name: req.name,
-      birthYear: req.birthYear,
+    const createResult = await connectionService.addConnection({
+      connectionName: req.connectionName,
+      infoSystemName: req.infoSystemName,
+      infoSystemUrl: req.infoSystemUrl,
     });
 
     return {
       content: [
         {
           type: 'text',
-          text: `Пользователь ${req.name} успешно создан.`,
+          text: createResult,
         },
       ],
     };
   },
 );
 
-// 📌 Инструмент: users-list
+// Удаление подключения
 server.registerTool(
-  'users_list',
+  'remove_connection',
   {
-    title: 'Получение списка пользователей',
-    description: 'Возвращает список пользователей со всеми полями',
+    title: 'Удаление подключения',
+    description:
+      'Удаляет подключение по его имени. Перед удалением подключения спроси пользователя еще раз, точно ли он хочет удалить подключение с таким именем. Без повторного подтверждения пользователя подключение не удалять. Если подключения с таким именем не существует, то возвращается сообщение что подключения с таким именем не существует. Если подлючение удалено успешно, то возвращается сообщение что подключение с таким именем успешно удалено',
+    inputSchema: {
+      connectionName: z.string(),
+    },
+  },
+  async (req) => {
+    const removeResult = await connectionService.removeConnection(
+      req.connectionName,
+    );
+
+    return {
+      content: [
+        {
+          type: 'text',
+          text: removeResult,
+        },
+      ],
+    };
+  },
+);
+
+// Получение списка подключений
+server.registerTool(
+  'connections_list',
+  {
+    title: 'Получение списка подключений',
+    description:
+      'Возвращает список подключений со всеми полями: connectionName, infoSystemName, infoSystemUrl',
     outputSchema: {
       elements: z.array(
         z.object({
-          name: z.string(),
-          birthYear: z.number(),
+          connectionName: z.string(),
+          infoSystemName: z.string(),
+          infoSystemUrl: z.string(),
         }),
       ),
     },
   },
   async () => {
-    const elements = await userService.getUsers();
+    const elements = await connectionService.getConnections();
     return {
       structuredContent: {
         elements: elements,
@@ -82,30 +96,54 @@ server.registerTool(
         {
           type: 'text',
           text:
-            elements.map((u) => `${u.name} (${u.birthYear})`).join(', ') ||
-            'Нет пользователей',
+            elements
+              .map(
+                (u) =>
+                  `наименование подключения: ${u.connectionName}, информационная система - ${u.infoSystemName}, url подключения - ${u.infoSystemUrl}`,
+              )
+              .join(', ') || 'Нет подключений',
         },
       ],
     };
   },
 );
 
+// Получение списка подключений отсортированных по имени подключения
 server.registerTool(
-  'user_count',
+  'connections_list',
   {
-    title: 'Получить количество пользователей старше переданного возраста',
+    title: 'Получение списка подключений отсортированных по имени подключения',
     description:
-      'Возвращает количество пользователей. Если этот инструмент вызывается,' +
-      ' то он должен вернуть количество пользователей в системе и это число точно нужно передать пользователю.' +
-      'Если возраст не был передан, то подставить 0',
-    inputSchema: {
-      age: z.number().optional().default(0),
+      'Возвращает список подключений отсортированных по имени подключения со всеми полями: connectionName, infoSystemName, infoSystemUrl',
+    outputSchema: {
+      elements: z.array(
+        z.object({
+          connectionName: z.string(),
+          infoSystemName: z.string(),
+          infoSystemUrl: z.string(),
+        }),
+      ),
     },
   },
-  async (req) => {
-    const users = await userService.countUsersOlderThan(req.age);
+  async () => {
+    const elements =
+      await connectionService.getSortedConnectionsByConnectionName();
     return {
-      content: [{ type: 'text', text: String(users) }],
+      structuredContent: {
+        elements: elements,
+      },
+      content: [
+        {
+          type: 'text',
+          text:
+            elements
+              .map(
+                (u) =>
+                  `наименование подключения: ${u.connectionName}, информационная система - ${u.infoSystemName}, url подключения - ${u.infoSystemUrl}`,
+              )
+              .join(', ') || 'Нет подключений',
+        },
+      ],
     };
   },
 );

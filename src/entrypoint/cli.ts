@@ -26,14 +26,14 @@ export class CliEntryPoint implements AiEntryPointInterface {
       const durationSec = ((end - start) / 1000).toFixed(2);
 
       console.log(`\n🤖 AI (${durationSec} сек):\n${response.message}`);
-      if (response.tools.length > 0) {
-        console.log(`🛠️  Использованные инструменты:`);
-        response.tools.forEach((tool, i) => {
-          console.log(
-            `  ${i + 1}. ${tool.name} ${JSON.stringify(tool.arguments)}`,
-          );
-        });
-      }
+      // if (response.tools.length > 0) {
+      //   console.log(`🛠️  Использованные инструменты:`);
+      //   response.tools.forEach((tool, i) => {
+      //     console.log(
+      //       `  ${i + 1}. ${tool.name} ${JSON.stringify(tool.arguments)}`,
+      //     );
+      //   });
+      // }
     }
     return;
   }

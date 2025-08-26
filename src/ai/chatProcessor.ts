@@ -19,7 +19,8 @@ const systemPrompt =
   'Если среди доступных функций нет инструментов для выполнения задания то проинформируй об этом его' +
   'Если тебе не достаточно данных для выполнения задания, то спрашивай пользователя о днедостающих данных и он тебе их предоставит.' +
   'Никаких данных сам не придумывай, а спрашивай их у пользователя пока он их тебе не отправит.' +
-  'Когда тебе приходит результат выполнения функции просто покажи его, форматируй результат, только если тебя попросили.';
+  'Когда тебе приходит результат выполнения функции покажи его пользователю как есть, никак не преобразуй его. +' +
+  'Форматируй и преобразовывай результат выполнения функции, только если тебя явно об этом попросили.';
 export class ChatProcessor {
   ai: AIHelperInterface;
   private mcp: Client;
@@ -54,31 +55,6 @@ export class ChatProcessor {
     sessionId: string,
     message: string,
   ): Promise<ProcessResultType> {
-    // console.log('tools', this.tools);
-    // const result = await this.ai.chatWithTools(
-    //   'sessionCli',
-    //   'Создай пользователя Иван 2013 года рождения',
-    //   [
-    //     {
-    //       name: 'use_create',
-    //       description: 'Создает нового пользователя',
-    //       inputSchema: {
-    //         type: 'object',
-    //         properties: {
-    //           name: {
-    //             type: 'string',
-    //             description: 'Имя пользователя, например Виктор',
-    //           },
-    //           birthYear: {
-    //             type: 'integer',
-    //             description: 'Год рождения пользователя, например 1995',
-    //           },
-    //         },
-    //       },
-    //     },
-    //   ],
-    // );
-
     const toolsUsed: ToolResultType[] = [];
     const finalOutput: string[] = [];
 
@@ -87,7 +63,7 @@ export class ChatProcessor {
       message,
       this.tools,
     );
-    console.log(JSON.stringify(response));
+    // console.log(JSON.stringify(response));
 
     if (response.toolCalls && response.toolCalls.length > 0) {
       for (const call of response.toolCalls) {
@@ -124,20 +100,6 @@ export class ChatProcessor {
       message: finalOutput.join('\n'),
       tools: toolsUsed,
     };
-
-    // return {
-    //   message: `Echo: ${sessionId} ${message}`,
-    //   tools: [
-    //     {
-    //       name: 'awesome_tool',
-    //       arguments: [
-    //         {
-    //           test: true,
-    //         },
-    //       ],
-    //     },
-    //   ],
-    // };
   }
 
   async resetSession(sessionId: string): Promise<void> {
